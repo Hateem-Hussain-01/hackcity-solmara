@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+@theme {
+  --color-night: #0b1026;
+  --color-night-soft: #141b3d;
+  --color-neon: #22d3ee;
+  --color-coral: #fb7185;
+  --color-gold: #fbbf24;
+}
+
+body {
+  background-color: #0b1026;
+  color: #e2e8f0;
+}
