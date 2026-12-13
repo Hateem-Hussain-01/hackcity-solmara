@@ -11,6 +11,7 @@ export interface District { id: string; name: string; vibe: string; x: number; y
 export interface Landmark { id: string; name: string; districtId: string; x: number; y: number; icon: string }
 export interface NpcDef {
   id: string; name: string; role: string; personality: string; districtId: string
+  homeX: number; homeY: number
   color: string; greeting: string; thanks: string; annoyed: string
 }
 export interface NpcMemory { met: number; helped: number; refused: number; failed: number; lastKind?: QuestKind }
@@ -48,14 +49,14 @@ export const LANDMARKS: Landmark[] = [
 ]
 
 export const NPCS: NpcDef[] = [
-  { id: 'mira', name: 'Mira Solace', role: 'Ferry dispatcher', personality: 'brisk, kind, remembers every favour', districtId: 'harbour', color: '#22d3ee', greeting: 'Tide waits for nobody, fixer.', thanks: 'Knew the harbour could count on you.', annoyed: 'The ferry left. So did my patience.' },
-  { id: 'omar', name: 'Omar Haddad', role: 'Bazaar spice merchant', personality: 'loud, generous, dramatic', districtId: 'market', color: '#fb7185', greeting: 'Ah, my favourite pair of wheels!', thanks: 'You smell of success and cardamom!', annoyed: 'My saffron weeps. I weep louder.' },
-  { id: 'ines', name: 'Ines Duarte', role: 'Observatory astronomer', personality: 'calm, precise, quietly funny', districtId: 'observatory', color: '#a78bfa', greeting: 'The stars said you would come. They are rarely wrong.', thanks: 'Precise work. The comet approves.', annoyed: 'Even my telescope looked away.' },
-  { id: 'kofi', name: 'Kofi Mensah', role: 'Marina mechanic', personality: 'easygoing, loyal, boat-obsessed', districtId: 'marina', color: '#34d399', greeting: 'Easy, friend. Engine sounds hungry today.', thanks: 'Smooth as a calm bay. Nice.', annoyed: 'That job sank, eh? We refloat next time.' },
-  { id: 'lena', name: 'Lena Fischer', role: 'Old Town archivist', personality: 'sharp, curious, history nerd', districtId: 'oldtown', color: '#fbbf24', greeting: 'Careful — these streets are older than your scooter.', thanks: 'History will footnote you kindly.', annoyed: 'I shall archive that under "disappointments".' },
-  { id: 'ravi', name: 'Ravi Kapoor', role: 'Street-food chef', personality: 'warm, hurried, feeds everyone', districtId: 'market', color: '#f97316', greeting: 'Hungry? First the job, then free kebabs.', thanks: 'Hot, fast, perfect — like my grill!', annoyed: 'Cold food, cold heart. Try again?' },
-  { id: 'sana', name: 'Sana Iqbal', role: 'Clinic nurse', personality: 'gentle, unshakeable under pressure', districtId: 'harbour', color: '#38bdf8', greeting: 'Good, you are here. Someone needs us.', thanks: 'You may have saved a life today.', annoyed: 'We needed speed. Please, next time.' },
-  { id: 'diego', name: 'Diego Marín', role: 'Tour guide', personality: 'theatrical, optimistic, map in head', districtId: 'oldtown', color: '#e879f9', greeting: 'Welcome to Solmara, city of a thousand postcards!', thanks: 'Bravo! The tourists will sing of this.', annoyed: 'Ah… even the pigeons are embarrassed.' },
+  { id: 'mira', homeX: 300, homeY: 1265, name: 'Mira Solace', role: 'Ferry dispatcher', personality: 'brisk, kind, remembers every favour', districtId: 'harbour', color: '#22d3ee', greeting: 'Tide waits for nobody, fixer.', thanks: 'Knew the harbour could count on you.', annoyed: 'The ferry left. So did my patience.' },
+  { id: 'omar', homeX: 1250, homeY: 495, name: 'Omar Haddad', role: 'Bazaar spice merchant', personality: 'loud, generous, dramatic', districtId: 'market', color: '#fb7185', greeting: 'Ah, my favourite pair of wheels!', thanks: 'You smell of success and cardamom!', annoyed: 'My saffron weeps. I weep louder.' },
+  { id: 'ines', homeX: 1920, homeY: 235, name: 'Ines Duarte', role: 'Observatory astronomer', personality: 'calm, precise, quietly funny', districtId: 'observatory', color: '#a78bfa', greeting: 'The stars said you would come. They are rarely wrong.', thanks: 'Precise work. The comet approves.', annoyed: 'Even my telescope looked away.' },
+  { id: 'kofi', homeX: 1950, homeY: 1195, name: 'Kofi Mensah', role: 'Marina mechanic', personality: 'easygoing, loyal, boat-obsessed', districtId: 'marina', color: '#34d399', greeting: 'Easy, friend. Engine sounds hungry today.', thanks: 'Smooth as a calm bay. Nice.', annoyed: 'That job sank, eh? We refloat next time.' },
+  { id: 'lena', homeX: 430, homeY: 495, name: 'Lena Fischer', role: 'Old Town archivist', personality: 'sharp, curious, history nerd', districtId: 'oldtown', color: '#fbbf24', greeting: 'Careful — these streets are older than your scooter.', thanks: 'History will footnote you kindly.', annoyed: 'I shall archive that under "disappointments".' },
+  { id: 'ravi', homeX: 1450, homeY: 695, name: 'Ravi Kapoor', role: 'Street-food chef', personality: 'warm, hurried, feeds everyone', districtId: 'market', color: '#f97316', greeting: 'Hungry? First the job, then free kebabs.', thanks: 'Hot, fast, perfect — like my grill!', annoyed: 'Cold food, cold heart. Try again?' },
+  { id: 'sana', homeX: 980, homeY: 1055, name: 'Sana Iqbal', role: 'Clinic nurse', personality: 'gentle, unshakeable under pressure', districtId: 'harbour', color: '#38bdf8', greeting: 'Good, you are here. Someone needs us.', thanks: 'You may have saved a life today.', annoyed: 'We needed speed. Please, next time.' },
+  { id: 'diego', homeX: 620, homeY: 315, name: 'Diego Marín', role: 'Tour guide', personality: 'theatrical, optimistic, map in head', districtId: 'oldtown', color: '#e879f9', greeting: 'Welcome to Solmara, city of a thousand postcards!', thanks: 'Bravo! The tourists will sing of this.', annoyed: 'Ah… even the pigeons are embarrassed.' },
 ]
 
 // Seeded RNG (mulberry32) — deterministic per seed, so quests are reproducible.
@@ -139,11 +140,16 @@ export function generateQuest(opts: {
     }))
   }
 
-  // Time from total route distance at ~260 px/s cruise, with difficulty slack.
+  // Generous route-aware timer: distance at a cautious cruise speed, plus
+  // turning/learning time per stop and a difficulty floor. Medium two-stop
+  // quests get at least 60s so first-time players can learn the controls.
   let dist = 0; let px = start.x; let py = start.y
   for (const o of objectives) { dist += Math.hypot(o.x - px, o.y - py); px = o.x; py = o.y }
-  const slack = opts.difficulty === 'Easy' ? 1.9 : opts.difficulty === 'Hard' ? 1.15 : 1.45
-  const timeLimitSec = Math.max(35, Math.round((dist / 250) * slack))
+  const slack = opts.difficulty === 'Easy' ? 2.1 : opts.difficulty === 'Hard' ? 1.25 : 1.65
+  const perStop = opts.difficulty === 'Easy' ? 28 : opts.difficulty === 'Hard' ? 16 : 22
+  const floor = opts.difficulty === 'Easy' ? 80 : opts.difficulty === 'Hard' ? 45 : 60
+  const routeSec = Math.round((dist / 240) * slack + objectives.length * 6)
+  const timeLimitSec = Math.max(floor, objectives.length * perStop, routeSec)
 
   const trusted = (opts.memory?.helped ?? 0) >= 2
   const title = pick(r, TITLES[kind])
