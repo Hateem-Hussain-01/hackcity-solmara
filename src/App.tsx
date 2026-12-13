@@ -172,18 +172,20 @@ export default function App() {
           speed: 90 + r() * 90,
         })
       }
-      st.walkers = NPCS.map((def) => {
-        const d = DISTRICTS.find((x) => x.id === def.districtId)!
-        return { def, x: d.x + (r() - 0.5) * 240, y: d.y + (r() - 0.5) * 200, tx: d.x, ty: d.y, wait: r() * 3 }
-      })
+      // Fixed, well-separated homes (Mira at the ferry, Sana at the clinic,
+      // etc.) so spawn labels/prompts never stack on top of each other.
+      st.walkers = NPCS.map((def) => ({
+        def, x: def.homeX, y: def.homeY, tx: def.homeX, ty: def.homeY, wait: r() * 3,
+      }))
     }
 
     const down = (e: KeyboardEvent) => {
       st.keys.add(e.key.toLowerCase())
       if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(e.key.toLowerCase())) e.preventDefault()
       if (e.key.toLowerCase() === 'e' && st.screen === 'play') {
-        const near = st.walkers.find((w) => dist(st.px, st.py, w.x, w.y) < 70)
-        if (near && !st.quest) openOfferRef.current(near.def)
+        const near = [...st.walkers].sort((a, b) => dist(st.px, st.py, a.x, a.y) - dist(st.px, st.py, b.x, b.y))[0]
+        const nearInRange = near && dist(st.px, st.py, near.x, near.y) < 70 ? near : undefined
+        if (nearInRange && !st.quest) openOfferRef.current(nearInRange.def)
       }
       if (e.key.toLowerCase() === 'p' || e.key === 'Escape') {
         if (st.screen === 'play') setScreen('help'); else if (st.screen === 'help') setScreen('play')
@@ -234,9 +236,8 @@ export default function App() {
         for (const w of st.walkers) {
           w.wait -= dt
           if (w.wait <= 0 && dist(w.x, w.y, w.tx, w.ty) < 12) {
-            const d = DISTRICTS.find((x) => x.id === w.def.districtId)!
-            w.tx = clamp(d.x + (Math.random() - 0.5) * 420, 60, WORLD.w - 60)
-            w.ty = clamp(d.y + (Math.random() - 0.5) * 340, 60, 1400)
+            w.tx = clamp(w.def.homeX + (Math.random() - 0.5) * 300, 60, WORLD.w - 60)
+            w.ty = clamp(w.def.homeY + (Math.random() - 0.5) * 220, 60, 1400)
             w.wait = 2 + Math.random() * 4
           }
           const dd = dist(w.x, w.y, w.tx, w.ty)
@@ -309,13 +310,15 @@ export default function App() {
           ctx.font = '36px system-ui'; ctx.fillText(o.icon, o.x, o.y - 52)
         }
       }
+      const nearestWalker = [...st.walkers].sort((a, b) => dist(st.px, st.py, a.x, a.y) - dist(st.px, st.py, b.x, b.y))[0]
       for (const w of st.walkers) {
         ctx.fillStyle = w.def.color; ctx.beginPath(); ctx.arc(w.x, w.y, 13, 0, 7); ctx.fill()
         ctx.fillStyle = '#0b1026'; ctx.font = 'bold 13px system-ui'; ctx.fillText(w.def.name[0], w.x, w.y + 5)
-        if (dist(st.px, st.py, w.x, w.y) < 190) {
+        // Only the nearest NPC gets a name/prompt, so labels can never double up.
+        if (w === nearestWalker && dist(st.px, st.py, w.x, w.y) < 190) {
           ctx.fillStyle = '#fff'; ctx.font = 'bold 15px system-ui'
           ctx.fillText(`${w.def.name} · ${w.def.role}`, w.x, w.y - 24)
-          if (!st.quest) { ctx.fillStyle = '#fbbf24'; ctx.fillText('Press E to talk', w.x, w.y - 44) }
+          if (!st.quest && dist(st.px, st.py, w.x, w.y) < 70) { ctx.fillStyle = '#fbbf24'; ctx.fillText('Press E to talk', w.x, w.y - 44) }
         }
       }
       const drawCar = (x: number, y: number, angle: number, color: string, label?: string) => {
@@ -352,13 +355,14 @@ export default function App() {
 
       st.frame++
       if (st.frame % 6 === 0) {
-        const near = st.walkers.find((w) => dist(st.px, st.py, w.x, w.y) < 70)
+        const near = [...st.walkers].sort((a, b) => dist(st.px, st.py, a.x, a.y) - dist(st.px, st.py, b.x, b.y))[0]
+        const nearInRange = near && dist(st.px, st.py, near.x, near.y) < 70 ? near : undefined
         const dNear = [...DISTRICTS].sort((a, b) => dist(st.px, st.py, a.x, a.y) - dist(st.px, st.py, b.x, b.y))[0]
         setHud({
           speed: Math.round(Math.abs(st.speed) * 0.36), health: Math.round(st.health), heat: st.heat,
           rep: Math.round(st.rep), timeLeft: Math.max(0, Math.ceil(st.timeLeft)),
           objective: st.quest ? `${st.quest.objectives[st.objIdx]?.icon ?? ''} ${st.quest.objectives[st.objIdx]?.label ?? ''} (${st.objIdx + 1}/${st.quest.objectives.length})` : '',
-          nearNpc: near ? near.def.name : '', district: dNear.name,
+          nearNpc: nearInRange ? nearInRange.def.name : '', district: dNear.name,
         })
       }
     }
